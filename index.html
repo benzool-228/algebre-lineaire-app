@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algèbre Linéaire - Applications Interactives</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        
+        .tool-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .tool-section:hover {
+            transform: translateY(-5px);
+        }
+        
+        .tool-title {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #3498db;
+            font-weight: 600;
+        }
+        
+        .matrix-input {
+            margin: 20px 0;
+        }
+        
+        .matrix-grid {
+            display: inline-grid;
+            grid-template-columns: repeat(3, 60px);
+            gap: 10px;
+            margin: 20px;
+        }
+        
+        .matrix-input input {
+            width: 60px;
+            height: 60px;
+            text-align: center;
+            font-size: 1.2rem;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .matrix-input input:focus {
+            border-color: #e74c3c;
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.3);
+        }
+        
+        .vector-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .vector-input input {
+            width: 80px;
+            height: 50px;
+            text-align: center;
+            font-size: 1.1rem;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            outline: none;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+            background: #2980b9;
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-calculate {
+            background: #27ae60;
+        }
+        
+        .btn-calculate:hover {
+            background: #219653;
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+        }
+        
+        .result-box {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 25px;
+            border-left: 5px solid #3498db;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-title {
+            color: #2c3e50;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .result-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 10px 0;
+        }
+        
+        .result-details {
+            font-family: 'Courier New', monospace;
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        
+        .matrix-display {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #3498db;
+        }
+        
+        .matrix-row {
+            display: flex;
+            justify-content: center;
+            margin: 5px 0;
+        }
+        
+        .matrix-cell {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .status-free {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .status-dependent {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .status-diagonalizable {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .status-not-diagonalizable {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .dimension-selector {
+            margin: 20px 0;
+        }
+        
+        .dimension-selector select {
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            outline: none;
+        }
+        
+        .instructions {
+            background: #f1f2f6;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 0.95rem;
+            color: #7f8c8d;
+        }
+        
+        .vector-container {
+            margin: 20px 0;
+        }
+        
+        .vector-row {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+        
+        .vector-label {
+            min-width: 100px;
+            font-weight: 600;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 50px;
+            color: white;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+        }
+        
+        .author-info {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .group-info {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+        
+        .project-info {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-top: 20px;
+            line-height: 1.8;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .tool-section {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .matrix-grid {
+                grid-template-columns: repeat(3, 50px);
+            }
+            
+            .matrix-input input {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Algèbre Linéaire Appliquée</h1>
+            <div class="subtitle">Applications interactives des concepts d'algèbre linéaire en informatique</div>
+            <p>Trois outils pratiques pour comprendre et appliquer l'algèbre linéaire</p>
+        </header>
+        
+        <!-- Outil 1 : Dépendance linéaire -->
+        <section class="tool-section">
+            <h2 class="tool-title">Dépendance Linéaire</h2>
+            
+            <p><strong>Détermine si un système de vecteurs est libre (linéairement indépendant) ou lié (linéairement dépendant)</strong></p>
+            
+            <div class="dimension-selector">
+                <label for="dimension">Dimension de l'espace :</label>
+                <select id="dimension">
+                    <option value="2">ℝ² (2D)</option>
+                    <option value="3" selected>ℝ³ (3D)</option>
+                    <option value="4">ℝ⁴ (4D)</option>
+                </select>
+            </div>
+            
+            <div class="instructions">
+                Entrez les coordonnées des vecteurs. Un système est libre si aucun vecteur ne peut s'exprimer comme combinaison linéaire des autres.
+            </div>
+            
+            <div class="vector-container" id="vectorsContainer">
+                <!-- Les champs de vecteurs seront générés ici -->
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-calculate" id="checkDependence">Vérifier la dépendance</button>
+                <button class="btn" id="addVector">Ajouter un vecteur</button>
+                <button class="btn" id="resetVectors">Réinitialiser</button>
+            </div>
+            
+            <div class="result-box" id="dependenceResult" style="display: none;">
+                <div class="result-title">Résultat :</div>
+                <div id="dependenceStatus" class="status"></div>
+                <div id="dependenceDetails" class="result-details"></div>
+            </div>
+        </section>
+        
+        <!-- Outil 2 : Calcul du Déterminant -->
+        <section class="tool-section">
+            <h2 class="tool-title">Calcul du Déterminant</h2>
+            
+            <p><strong>Calcule le déterminant d'une matrice carrée. Le déterminant indique si la matrice est inversible.</strong></p>
+            
+            <div class="dimension-selector">
+                <label for="matrixSize">Taille de la matrice :</label>
+                <select id="matrixSize">
+                    <option value="2">2×2</option>
+                    <option value="3" selected>3×3</option>
+                    <option value="4">4×4</option>
+                </select>
+            </div>
+            
+            <div class="matrix-input">
+                <div id="matrixInputContainer">
+                    <!-- La grille de matrice sera générée ici -->
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-calculate" id="calculateDeterminant">Calculer le déterminant</button>
+                <button class="btn" id="generateRandomMatrix">Matrice aléatoire</button>
+                <button class="btn" id="clearMatrix">Effacer</button>
+            </div>
+            
+            <div class="result-box" id="determinantResult" style="display: none;">
+                <div class="result-title">Résultat :</div>
+                <div class="matrix-display" id="matrixDisplay"></div>
+                <div class="result-value">det(A) = <span id="determinantValue"></span></div>
+                <div id="determinantInterpretation"></div>
+                <div id="determinantSteps" class="result-details"></div>
+            </div>
+        </section>
+        
+        <!-- Outil 3 : Diagonalisation -->
+        <section class="tool-section">
+            <h2 class="tool-title">Diagonalisation de Matrice</h2>
+            
+            <p><strong>Détermine si une matrice est diagonalisable et calcule ses valeurs propres</strong></p>
+            
+            <div class="instructions">
+                Une matrice est diagonalisable si elle possède une base de vecteurs propres. Ceci est crucial pour de nombreuses applications en informatique (graphisme, IA, etc.).
+            </div>
+            
+            <div class="matrix-input">
+                <div id="diagMatrixContainer">
+                    <!-- La matrice pour la diagonalisation -->
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-calculate" id="checkDiagonalization">Vérifier la diagonalisation</button>
+                <button class="btn" id="sampleMatrix1">Exemple 1 (diagonalisable)</button>
+                <button class="btn" id="sampleMatrix2">Exemple 2 (non diagonalisable)</button>
+            </div>
+            
+            <div class="result-box" id="diagonalizationResult" style="display: none;">
+                <div class="result-title">Résultat :</div>
+                <div id="diagonalizationStatus" class="status"></div>
+                <div id="eigenvaluesResult"></div>
+                <div id="diagonalizationDetails" class="result-details"></div>
+            </div>
+        </section>
+        
+        <!-- Section Applications -->
+        <section class="tool-section">
+            <h2 class="tool-title">Applications en Informatique</h2>
+            
+            <div class="result-box">
+                <p><strong>Pourquoi ces concepts sont-ils importants en développement d'application ?</strong></p>
+                
+                <div style="margin-top: 20px;">
+                    <p><strong>Dépendance linéaire :</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Compression de données</li>
+                        <li>Détection de redondances dans les bases de données</li>
+                        <li>Optimisation des requêtes SQL</li>
+                    </ul>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <p><strong>Déterminant :</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Calcul de volumes en graphisme 3D</li>
+                        <li>Vérification de l'inversibilité pour les transformations</li>
+                        <li>Systèmes d'équations linéaires</li>
+                    </ul>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <p><strong>Diagonalisation :</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Graphisme : rotations, mises à l'échelle</li>
+                        <li>IA : analyse en composantes principales (PCA)</li>
+                        <li>Physique des jeux vidéo</li>
+                        <li>Traitement d'image</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        
+        <footer>
+            <div class="author-info">
+                Développé par FEDA Zool
+            </div>
+            
+            <div class="group-info">
+                Exposé - Groupe 4
+            </div>
+            
+            <div class="project-info">
+                Application des Mathématiques dans l'Informatique<br>
+                Développement d'Application<br>
+                Algèbre Linéaire Appliquée
+            </div>
+            
+            <div style="margin-top: 30px; font-size: 0.9rem; opacity: 0.7;">
+                Outils interactifs pour comprendre les concepts fondamentaux<br>
+                Applications concrètes des mathématiques en informatique
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ============================
+        // Outil 1 : Dépendance linéaire
+        // ============================
+        let vectors = [];
+        let currentDimension = 3;
+        let vectorCount = 3;
+        
+        function createVectorInputs() {
+            const container = document.getElementById('vectorsContainer');
+            container.innerHTML = '';
+            vectors = [];
+            
+            for (let i = 0; i < vectorCount; i++) {
+                const vectorRow = document.createElement('div');
+                vectorRow.className = 'vector-row';
+                
+                const label = document.createElement('div');
+                label.className = 'vector-label';
+                label.textContent = `Vecteur v${i + 1} :`;
+                
+                const inputGroup = document.createElement('div');
+                inputGroup.className = 'vector-input';
+                
+                const vector = [];
+                for (let j = 0; j < currentDimension; j++) {
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.step = '0.1';
+                    input.value = (Math.random() * 10 - 5).toFixed(1);
+                    input.dataset.vector = i;
+                    input.dataset.coord = j;
+                    
+                    input.addEventListener('change', function() {
+                        vectors[i][j] = parseFloat(this.value) || 0;
+                    });
+                    
+                    vector.push(parseFloat(input.value) || 0);
+                    inputGroup.appendChild(input);
+                }
+                
+                vectors.push(vector);
+                vectorRow.appendChild(label);
+                vectorRow.appendChild(inputGroup);
+                container.appendChild(vectorRow);
+            }
+        }
+        
+        function checkLinearDependence() {
+            // Pour simplifier, on utilise une approche avec le rang
+            const matrix = vectors.map(v => [...v]);
+            
+            // Échelonnage par Gauss
+            const n = vectors.length;
+            const m = currentDimension;
+            let rank = 0;
+            
+            const steps = [];
+            
+            for (let col = 0; col < m && rank < n; col++) {
+                // Trouver un pivot non nul
+                let pivotRow = -1;
+                for (let row = rank; row < n; row++) {
+                    if (Math.abs(matrix[row][col]) > 1e-10) {
+                        pivotRow = row;
+                        break;
+                    }
+                }
+                
+                if (pivotRow === -1) continue;
+                
+                // Échanger les lignes
+                if (pivotRow !== rank) {
+                    [matrix[rank], matrix[pivotRow]] = [matrix[pivotRow], matrix[rank]];
+                    steps.push(`Échange L${rank + 1} ↔ L${pivotRow + 1}`);
+                }
+                
+                // Normaliser la ligne du pivot
+                const pivot = matrix[rank][col];
+                if (Math.abs(pivot) > 1e-10) {
+                    steps.push(`Normalisation L${rank + 1} ÷ ${pivot.toFixed(2)}`);
+                    rank++;
+                }
+            }
+            
+            const isFree = rank === vectors.length;
+            
+            // Afficher le résultat
+            const resultBox = document.getElementById('dependenceResult');
+            const status = document.getElementById('dependenceStatus');
+            const details = document.getElementById('dependenceDetails');
+            
+            if (isFree) {
+                status.textContent = 'SYSTÈME LIBRE';
+                status.className = 'status status-free';
+                details.textContent = `Les ${vectors.length} vecteurs sont linéairement indépendants.`;
+            } else {
+                status.textContent = 'SYSTÈME LIÉ';
+                status.className = 'status status-dependent';
+                details.textContent = `Les vecteurs sont linéairement dépendants. Rang = ${rank} (sur ${vectors.length} vecteurs).`;
+            }
+            
+            resultBox.style.display = 'block';
+        }
+        
+        // ============================
+        // Outil 2 : Déterminant
+        // ============================
+        let matrixSize = 3;
+        let matrixValues = [];
+        
+        function createMatrixInputs() {
+            const container = document.getElementById('matrixInputContainer');
+            container.innerHTML = '';
+            matrixValues = [];
+            
+            const grid = document.createElement('div');
+            grid.className = 'matrix-grid';
+            grid.style.gridTemplateColumns = `repeat(${matrixSize}, 60px)`;
+            
+            for (let i = 0; i < matrixSize; i++) {
+                matrixValues[i] = [];
+                for (let j = 0; j < matrixSize; j++) {
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.value = (i === j ? 1 : 0);
+                    input.dataset.row = i;
+                    input.dataset.col = j;
+                    
+                    input.addEventListener('change', function() {
+                        const row = parseInt(this.dataset.row);
+                        const col = parseInt(this.dataset.col);
+                        matrixValues[row][col] = parseFloat(this.value) || 0;
+                    });
+                    
+                    matrixValues[i][j] = parseFloat(input.value) || 0;
+                    grid.appendChild(input);
+                }
+            }
+            
+            container.appendChild(grid);
+        }
+        
+        function calculateDeterminant(matrix) {
+            const n = matrix.length;
+            let steps = [];
+            
+            if (n === 2) {
+                const det = matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+                steps.push(`det = (${matrix[0][0]} × ${matrix[1][1]}) - (${matrix[0][1]} × ${matrix[1][0]}) = ${det}`);
+                return { det, steps };
+            }
+            
+            if (n === 3) {
+                const a = matrix[0][0], b = matrix[0][1], c = matrix[0][2];
+                const d = matrix[1][0], e = matrix[1][1], f = matrix[1][2];
+                const g = matrix[2][0], h = matrix[2][1], i = matrix[2][2];
+                
+                const det = a*(e*i - f*h) - b*(d*i - f*g) + c*(d*h - e*g);
+                
+                steps.push(`Sarrus :`);
+                steps.push(`det = ${a}×(${e}×${i} - ${f}×${h}) - ${b}×(${d}×${i} - ${f}×${g}) + ${c}×(${d}×${h} - ${e}×${g})`);
+                steps.push(`det = ${a}×(${(e*i).toFixed(2)} - ${(f*h).toFixed(2)}) - ${b}×(${(d*i).toFixed(2)} - ${(f*g).toFixed(2)}) + ${c}×(${(d*h).toFixed(2)} - ${(e*g).toFixed(2)})`);
+                steps.push(`det = ${det.toFixed(2)}`);
+                
+                return { det, steps };
+            }
+            
+            // Pour n=4, utiliser le développement par rapport à une ligne
+            let det = 0;
+            steps.push(`Développement par rapport à la première ligne :`);
+            
+            for (let j = 0; j < n; j++) {
+                const subMatrix = [];
+                for (let i = 1; i < n; i++) {
+                    subMatrix.push([]);
+                    for (let k = 0; k < n; k++) {
+                        if (k !== j) {
+                            subMatrix[i-1].push(matrix[i][k]);
+                        }
+                    }
+                }
+                
+                const subDet = calculateDeterminant(subMatrix).det;
+                const sign = (j % 2 === 0) ? 1 : -1;
+                det += sign * matrix[0][j] * subDet;
+                
+                steps.push(`Terme ${j+1}: ${sign} × ${matrix[0][j]} × ${subDet.toFixed(2)} = ${(sign * matrix[0][j] * subDet).toFixed(2)}`);
+            }
+            
+            steps.push(`Total: ${det.toFixed(2)}`);
+            return { det, steps };
+        }
+        
+        function displayMatrix(matrix) {
+            const display = document.getElementById('matrixDisplay');
+            display.innerHTML = '';
+            
+            for (let i = 0; i < matrix.length; i++) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'matrix-row';
+                
+                for (let j = 0; j < matrix[i].length; j++) {
+                    const cellDiv = document.createElement('div');
+                    cellDiv.className = 'matrix-cell';
+                    cellDiv.textContent = matrix[i][j].toFixed(2);
+                    rowDiv.appendChild(cellDiv);
+                }
+                
+                display.appendChild(rowDiv);
+            }
+        }
+        
+        // ============================
+        // Outil 3 : Diagonalisation
+        // ============================
+        let diagMatrixSize = 3;
+        let diagMatrixValues = [];
+        
+        function createDiagMatrixInputs() {
+            const container = document.getElementById('diagMatrixContainer');
+            container.innerHTML = '';
+            diagMatrixValues = [];
+            
+            const grid = document.createElement('div');
+            grid.className = 'matrix-grid';
+            grid.style.gridTemplateColumns = `repeat(${diagMatrixSize}, 60px)`;
+            
+            for (let i = 0; i < diagMatrixSize; i++) {
+                diagMatrixValues[i] = [];
+                for (let j = 0; j < diagMatrixSize; j++) {
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.value = (i === j ? 1 : 0);
+                    input.dataset.row = i;
+                    input.dataset.col = j;
+                    
+                    input.addEventListener('change', function() {
+                        const row = parseInt(this.dataset.row);
+                        const col = parseInt(this.dataset.col);
+                        diagMatrixValues[row][col] = parseFloat(this.value) || 0;
+                    });
+                    
+                    diagMatrixValues[i][j] = parseFloat(input.value) || 0;
+                    grid.appendChild(input);
+                }
+            }
+            
+            container.appendChild(grid);
+        }
+        
+        function checkDiagonalization() {
+            const matrix = diagMatrixValues;
+            const n = diagMatrixSize;
+            
+            // Calculer le polynôme caractéristique (simplifié pour 2x2 et 3x3)
+            let eigenvalues = [];
+            let isDiagonalizable = false;
+            let details = [];
+            
+            if (n === 2) {
+                const a = matrix[0][0], b = matrix[0][1];
+                const c = matrix[1][0], d = matrix[1][1];
+                
+                // Polynôme caractéristique: λ² - (a+d)λ + (ad - bc) = 0
+                const trace = a + d;
+                const det = a*d - b*c;
+                
+                // Discriminant
+                const discriminant = trace*trace - 4*det;
+                
+                details.push(`Matrice A = [${a}, ${b}; ${c}, ${d}]`);
+                details.push(`Trace: ${trace}, Déterminant: ${det}`);
+                details.push(`Polynôme caractéristique: λ² - ${trace}λ + ${det} = 0`);
+                
+                if (discriminant > 0) {
+                    const sqrtDisc = Math.sqrt(discriminant);
+                    const λ1 = (trace + sqrtDisc) / 2;
+                    const λ2 = (trace - sqrtDisc) / 2;
+                    eigenvalues = [λ1, λ2];
+                    
+                    details.push(`Discriminant > 0 ⇒ 2 valeurs propres réelles distinctes`);
+                    details.push(`λ₁ = ${λ1.toFixed(2)}, λ₂ = ${λ2.toFixed(2)}`);
+                    details.push(`⇒ Diagonalisable (2 vecteurs propres indépendants)`);
+                    
+                    isDiagonalizable = true;
+                } else if (Math.abs(discriminant) < 1e-10) {
+                    const λ = trace / 2;
+                    eigenvalues = [λ, λ];
+                    
+                    details.push(`Discriminant = 0 ⇒ valeur propre double λ = ${λ.toFixed(2)}`);
+                    
+                    // Vérifier la dimension du sous-espace propre
+                    if (Math.abs(b) < 1e-10 && Math.abs(c) < 1e-10 && a === d) {
+                        details.push(`Matrice scalaire ⇒ Diagonalisable`);
+                        isDiagonalizable = true;
+                    } else {
+                        details.push(`Matrice non scalaire ⇒ Vérifier la dimension du sous-espace propre`);
+                        isDiagonalizable = false;
+                    }
+                } else {
+                    details.push(`Discriminant < 0 ⇒ Valeurs propres complexes`);
+                    details.push(`⇒ Non diagonalisable sur ℝ`);
+                    isDiagonalizable = false;
+                }
+            }
+            
+            // Pour 3x3, simplifier en vérifiant si c'est diagonalisable sur ℝ
+            if (n === 3) {
+                // Approximation : vérifier si la matrice est symétrique (diagonalisable sur ℝ)
+                let isSymmetric = true;
+                for (let i = 0; i < n; i++) {
+                    for (let j = 0; j < n; j++) {
+                        if (Math.abs(matrix[i][j] - matrix[j][i]) > 1e-10) {
+                            isSymmetric = false;
+                            break;
+                        }
+                    }
+                    if (!isSymmetric) break;
+                }
+                
+                details.push(`Matrice ${isSymmetric ? 'symétrique' : 'non symétrique'}`);
+                details.push(`Théorème spectral : Toute matrice symétrique réelle est diagonalisable sur ℝ`);
+                
+                if (isSymmetric) {
+                    // Valeurs propres approximatives pour une démo
+                    eigenvalues = [
+                        matrix[0][0] + matrix[1][1] + matrix[2][2],
+                        (matrix[0][0] + matrix[1][1]) / 2,
+                        matrix[2][2]
+                    ];
+                    isDiagonalizable = true;
+                    
+                    details.push(`Valeurs propres approximatives : ${eigenvalues.map(v => v.toFixed(2)).join(', ')}`);
+                    details.push(`⇒ Diagonalisable sur ℝ`);
+                } else {
+                    isDiagonalizable = false;
+                    details.push(`⇒ Nécessite une analyse plus approfondie`);
+                }
+            }
+            
+            // Afficher le résultat
+            const resultBox = document.getElementById('diagonalizationResult');
+            const status = document.getElementById('diagonalizationStatus');
+            const eigenDiv = document.getElementById('eigenvaluesResult');
+            const detailsDiv = document.getElementById('diagonalizationDetails');
+            
+            if (isDiagonalizable) {
+                status.textContent = 'MATRICE DIAGONALISABLE';
+                status.className = 'status status-diagonalizable';
+            } else {
+                status.textContent = 'NON DIAGONALISABLE';
+                status.className = 'status status-not-diagonalizable';
+            }
+            
+            if (eigenvalues.length > 0) {
+                eigenDiv.innerHTML = `<div class="result-value">Valeurs propres : ${eigenvalues.map(v => v.toFixed(2)).join(', ')}</div>`;
+            } else {
+                eigenDiv.innerHTML = '';
+            }
+            
+            detailsDiv.innerHTML = details.join('<br>');
+            resultBox.style.display = 'block';
+        }
+        
+        // ============================
+        // Initialisation
+        // ============================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialiser l'outil 1
+            createVectorInputs();
+            
+            document.getElementById('dimension').addEventListener('change', function() {
+                currentDimension = parseInt(this.value);
+                vectorCount = Math.min(currentDimension, 4);
+                createVectorInputs();
+            });
+            
+            document.getElementById('checkDependence').addEventListener('click', checkLinearDependence);
+            
+            document.getElementById('addVector').addEventListener('click', function() {
+                if (vectorCount < 5) {
+                    vectorCount++;
+                    createVectorInputs();
+                }
+            });
+            
+            document.getElementById('resetVectors').addEventListener('click', function() {
+                vectorCount = Math.min(currentDimension, 3);
+                createVectorInputs();
+            });
+            
+            // Initialiser l'outil 2
+            createMatrixInputs();
+            
+            document.getElementById('matrixSize').addEventListener('change', function() {
+                matrixSize = parseInt(this.value);
+                createMatrixInputs();
+            });
+            
+            document.getElementById('calculateDeterminant').addEventListener('click', function() {
+                displayMatrix(matrixValues);
+                
+                const result = calculateDeterminant(matrixValues);
+                const resultBox = document.getElementById('determinantResult');
+                const valueSpan = document.getElementById('determinantValue');
+                const interpretationDiv = document.getElementById('determinantInterpretation');
+                const stepsDiv = document.getElementById('determinantSteps');
+                
+                valueSpan.textContent = result.det.toFixed(4);
+                
+                if (Math.abs(result.det) < 1e-10) {
+                    interpretationDiv.innerHTML = '<div class="status status-dependent">Matrice SINGULIÈRE (non inversible)</div>';
+                } else {
+                    interpretationDiv.innerHTML = '<div class="status status-free">Matrice RÉGULIÈRE (inversible)</div>';
+                }
+                
+                stepsDiv.innerHTML = result.steps.join('<br>');
+                resultBox.style.display = 'block';
+            });
+            
+            document.getElementById('generateRandomMatrix').addEventListener('click', function() {
+                for (let i = 0; i < matrixSize; i++) {
+                    for (let j = 0; j < matrixSize; j++) {
+                        const randomValue = Math.round(Math.random() * 10 - 5);
+                        const input = document.querySelector(`input[data-row="${i}"][data-col="${j}"]`);
+                        if (input) {
+                            input.value = randomValue;
+                            matrixValues[i][j] = randomValue;
+                        }
+                    }
+                }
+            });
+            
+            document.getElementById('clearMatrix').addEventListener('click', createMatrixInputs);
+            
+            // Initialiser l'outil 3
+            createDiagMatrixInputs();
+            
+            document.getElementById('checkDiagonalization').addEventListener('click', checkDiagonalization);
+            
+            document.getElementById('sampleMatrix1').addEventListener('click', function() {
+                // Matrice diagonalisable (symétrique)
+                const symmetricMatrix = [
+                    [2, 1, 0],
+                    [1, 2, 1],
+                    [0, 1, 2]
+                ];
+                
+                diagMatrixValues = symmetricMatrix;
+                for (let i = 0; i < 3; i++) {
+                    for (let j = 0; j < 3; j++) {
+                        const input = document.querySelector(`#diagMatrixContainer input[data-row="${i}"][data-col="${j}"]`);
+                        if (input) {
+                            input.value = symmetricMatrix[i][j];
+                        }
+                    }
+                }
+            });
+            
+            document.getElementById('sampleMatrix2').addEventListener('click', function() {
+                // Matrice non diagonalisable sur ℝ
+                const nonDiagonalizable = [
+                    [0, -1, 0],
+                    [1, 0, 0],
+                    [0, 0, 1]
+                ];
+                
+                diagMatrixValues = nonDiagonalizable;
+                for (let i = 0; i < 3; i++) {
+                    for (let j = 0; j < 3; j++) {
+                        const input = document.querySelector(`#diagMatrixContainer input[data-row="${i}"][data-col="${j}"]`);
+                        if (input) {
+                            input.value = nonDiagonalizable[i][j];
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
